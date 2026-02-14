@@ -1,108 +1,102 @@
-# Desafio Detective Quest - Estruturas de Dados e Investigação
+# Detective Quest em C
 
-Bem-vindo ao desafio **Detective Quest**! Neste jogo de mistério, o jogador explora uma mansão, encontra pistas e relaciona evidências a suspeitos. Para tornar isso possível, você atuará como programador responsável por implementar toda a lógica de estruturas de dados do jogo.
+Este projeto foi desenvolvido como atividade do curso de **Análise e Desenvolvimento de Sistemas (ADS)**, em uma etapa inicial da disciplina de algoritmos/estrutura de dados. Foi um dos meus primeiros contatos com a linguagem **C** e com programação no geral, então o objetivo foi praticar lógica, organização do código e uso de estruturas clássicas.
 
-A **Enigma Studios**, especializada em jogos educacionais, contratou você para criar a base de funcionamento da mansão e das investigações usando **árvore binária**, **árvore de busca** e **tabela hash**.
+## Intuito do exercício
 
-O desafio está dividido em três níveis: **Novato**, **Aventureiro** e **Mestre**, com cada nível adicionando mais complexidade ao anterior.  
-**Você deve escolher qual desafio deseja realizar.**
+A proposta do exercício foi simular uma investigação em uma mansão usando estruturas de dados para representar o jogo:
 
-🚨 **Atenção:** O nível Novato foca apenas na árvore binária de navegação de cômodos. Ideal para começar com estruturas básicas.
+- **Árvore binária de salas** para a navegação pelo mapa.
+- **Árvore binária de busca (BST)** para armazenar pistas em ordem alfabética.
+- **Tabela hash com encadeamento** para relacionar suspeitos às pistas.
 
----
+Mais do que “fazer um jogo”, a atividade buscou mostrar como cada estrutura resolve um tipo diferente de problema:
 
-## 🎮 Nível Novato: Mapa da Mansão com Árvore Binária
+- Navegação entre ambientes;
+- Organização e consulta de dados;
+- Associação rápida entre informações.
 
-No nível Novato, você criará a árvore binária que representa o **mapa da mansão**. Cada sala é um nó, e o jogador poderá explorar os caminhos à esquerda ou à direita, começando pelo "Hall de Entrada".
+## O que foi implementado no programa
 
-🚩 **Objetivo:** Criar um programa em C que:
+### 1) Mapa da mansão (árvore binária)
 
-- Construa dinamicamente uma árvore binária representando os cômodos.
-- Permita que o jogador explore a mansão interativamente (esquerda, direita).
-- Exiba o nome de cada cômodo visitado até alcançar um nó-folha (fim do caminho).
+Foi criada uma estrutura `struct sala`, com ponteiros para:
 
-⚙️ **Funcionalidades do Sistema:**
+- sala à esquerda;
+- sala à direita;
+- sala pai (para permitir voltar).
 
-- A árvore é criada automaticamente via `main()` com `criarSala()`.
-- O jogador interage com o jogo usando `explorarSalas()`, escolhendo entre:
-  - `e` → ir para a esquerda
-  - `d` → ir para a direita
-  - `s` → sair da exploração
+No `main`, as salas são montadas e conectadas para formar o mapa inicial:
 
-📥 **Entrada** e 📤 **Saída de Dados:**
+- Hall de Entrada
+  - Biblioteca
+    - Escritório
+    - Jardim
+  - Cozinha
+    - Despensa
+    - Sótão
 
-*   O usuário navega pela mansão com base nas opções exibidas no terminal.
-*   O programa mostra o nome da sala visitada a cada passo.
+A exploração acontece de forma interativa no terminal, com comandos para ir à esquerda, direita, voltar ou sair.
 
-**Simplificações para o Nível Novato:**
+### 2) Sistema de pistas (BST)
 
-*   Apenas árvore binária (sem inserção ou remoção durante o jogo).
-*   A árvore é montada estaticamente via código.
-*   Estrutura imutável em tempo de execução.
+As pistas foram modeladas em `struct Pista` e inseridas em uma árvore de busca por ordem alfabética.
 
----
+Funções principais:
 
-## 🛡️ Nível Aventureiro: Organização de Pistas com Árvore de Busca
+- criação de pista;
+- inserção na BST;
+- listagem em ordem (`in-order`);
+- contagem total de pistas;
+- verificação para não repetir pista já coletada.
 
-No nível Aventureiro, você expandirá o jogo incluindo uma **árvore de busca (BST)** para armazenar pistas encontradas.
+Algumas pistas são coletadas automaticamente quando o jogador entra em salas específicas (como Biblioteca, Cozinha e Sótão).
 
-🆕 **Diferença em relação ao Nível Novato:**
+### 3) Suspeitos e evidências (tabela hash)
 
-*   Agora, ao visitar certos cômodos, o jogador encontrará pistas.
-*   Essas pistas são armazenadas ordenadamente em uma BST.
+Foi criada `struct Suspeito`, com:
 
-⚙️ **Funcionalidades do Sistema:**
+- nome do suspeito;
+- árvore de pistas associadas a ele;
+- ponteiro `proximo` para tratar colisões (encadeamento).
 
-*   Implementar inserção e busca de strings (pistas) na árvore de busca.
-*   Permitir que o jogador visualize todas as pistas em ordem alfabética.
-*   Adicionar novas pistas automaticamente ao visitar salas específicas.
+A tabela hash usa o primeiro caractere do nome para definir o índice. Quando há colisão, os suspeitos ficam ligados em lista.
 
-📥 **Entrada** e 📤 **Saída de Dados:**
+Com isso, o programa permite:
 
-*   As pistas são cadastradas via `inserir()` ao serem encontradas.
-*   O programa pode listar todas as pistas com `emOrdem()`.
+- inserir associação **pista → suspeito**;
+- listar suspeitos e suas pistas;
+- calcular quem é o suspeito mais provável com base na quantidade de pistas vinculadas.
 
-**Simplificações para o Nível Intermediário:**
+### 4) Interação do jogador
 
-*   Nenhuma remoção é necessária.
-*   Não é necessário balancear a árvore.
-*   As pistas são strings simples (nomes curtos).
+Durante a exploração, o jogador pode:
 
----
+- navegar entre salas;
+- visualizar pistas coletadas;
+- visualizar suspeitos e associações;
+- fazer uma acusação final.
 
-## 🏆 Nível Mestre: Suspeitos e Solução com Tabela Hash
+Se a acusação estiver correta, o jogo informa sucesso; caso contrário, o jogador pode continuar investigando.
 
-No nível Mestre, você implementará a **tabela hash** para vincular pistas a **suspeitos**. Agora o jogador pode consultar quem está associado a cada pista e deduzir o culpado com base nas evidências coletadas.
+### 5) Boas práticas trabalhadas no exercício
 
-🆕 **Diferença em relação ao Nível Aventureiro:**
+Mesmo sendo um projeto inicial, foram praticados pontos importantes:
 
-*   Cada pista armazenada na BST será relacionada a um suspeito via tabela hash.
-*   Ao final, o jogador poderá ver qual suspeito está mais associado às pistas e decidir quem é o culpado.
+- uso de `malloc` e organização de structs;
+- validação básica de entrada do usuário;
+- modularização em funções;
+- liberação de memória ao final (`free`) para salas, pistas e suspeitos.
 
-⚙️ **Funcionalidades do Sistema:**
+## Como compilar e executar
 
-*   Implementar uma tabela hash (array de ponteiros ou lista encadeada).
-*   Função de inserção que relaciona pista → suspeito.
-*   Permitir consulta de todas as pistas relacionadas a cada suspeito.
-*   Mostrar o “suspeito mais citado” ao final da análise.
+```bash
+gcc algoritmos_avancados.c -o detective-quest
+./detective-quest
+```
 
-📥 **Entrada** e 📤 **Saída de Dados:**
+## Conclusão
 
-*   As pistas e suspeitos são armazenados via `inserirNaHash(pista, suspeito)`.
-*   O programa exibe as associações pista → suspeito.
-*   Exibe o suspeito mais citado com base nas pistas armazenadas.
+Este projeto representa uma evolução importante no início da minha formação: foi uma forma prática de entender ponteiros, recursão e estruturas de dados em C dentro de um contexto lúdico.
 
-**Observações:**
-
-*   Pode utilizar hashing simples com função de espalhamento baseada em primeiros caracteres ou soma ASCII.
-*   O ideal é evitar colisões, mas, se ocorrerem, use encadeamento.
-
----
-
-## 🏁 Conclusão
-
-Ao concluir qualquer um dos níveis, você terá desenvolvido um sistema de investigação funcional em C, utilizando estruturas fundamentais como árvores e tabelas hash para controlar lógica de jogo.
-
-Boa sorte, e divirta-se programando com **Detective Quest**!
-
-Equipe de Ensino – Enigma Studios
+Além de cumprir o exercício da faculdade, ele serviu para consolidar fundamentos que são essenciais para projetos maiores no curso de ADS.
